@@ -1,0 +1,10 @@
+name: intergation contenue 
+
+on: push
+
+jobs: 
+  init:
+    runs-on: self-hosted
+    steps:
+      - run: echo "bonjour soko"
+      - run: echo $HOTNAME
