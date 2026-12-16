@@ -13,7 +13,7 @@ jobs:
 
     # Définition des variables d’environnement pour les étapes du pipeline
     env:
-      STEP1: "Workflow - Initialisation"
+      STEP1: "Mi salminimonne onnone foff"
     
 
 
