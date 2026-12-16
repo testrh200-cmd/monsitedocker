@@ -4,7 +4,8 @@ on: push
 
 jobs: 
   init:
-    runs-on: self-hosted
+    runs-on: j'arrive
+    #runs-on : self-hosted
     steps:
-      - run: echo "bonjour FOAD ISI"
+      - run: echo "hello FOAD ISI"
       - run: echo $HOTNAME
