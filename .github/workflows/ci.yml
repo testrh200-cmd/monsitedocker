@@ -88,5 +88,5 @@ jobs:
 
       - name: Run new container
         run: 
-          docker run -d -p 80:80 --name ci-app monsitedocker:V1
+          docker run -d -p 80:80 --name ci-app monsitedocker:V1.0.1
             
