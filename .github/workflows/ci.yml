@@ -67,7 +67,7 @@ jobs:
   # ===============================
   deploy:
     needs: ci # ci #
-    runs-on: monsitedocker
+    runs-on: SRV-LAB
 
     steps:
       - name: Pull latest image
