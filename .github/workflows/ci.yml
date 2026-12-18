@@ -67,7 +67,7 @@ jobs:
   # ===============================
   deploy:
     needs: ci # ci #
-    runs-on: SRV-LAB
+    runs-on: ISI
 
     steps:
       - name: Pull latest image
