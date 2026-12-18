@@ -67,7 +67,7 @@ jobs:
   # ===============================
   deploy:
     needs: ci # ci #
-    runs-on: runner-foad
+    runs-on: monsitedocker
 
     steps:
       - name: Pull latest image
