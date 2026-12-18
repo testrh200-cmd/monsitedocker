@@ -6,7 +6,7 @@ on:
       - trivy
 
 env:
-  IMAGE_NAME: ci-html
+  IMAGE_NAME: ci-yml
   IMAGE_TAG: 1.0.1
   DOCKER_REGISTRY: ${{ secrets.DOCKERHUB_USERNAME }}
 
