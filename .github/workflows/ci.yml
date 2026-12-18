@@ -1,35 +1,94 @@
-name: CI - Pipeline Informatif
+name: CI-CD Docker Pipeline
 
 on:
   push:
     branches:
-      - variables
+      - trivy
 
+env:
+  IMAGE_NAME: monsitedocker
+  IMAGE_TAG: 1.0.1
+  DOCKER_REGISTRY: ${{ secrets.DOCKERHUB_USERNAME }}
 
 jobs:
-  integration-continue:
-    name: Gestion des variables d’environnement et secrets
+
+  # ===============================
+  # JOB 1 - CI : BUILD + PUSH + SCAN
+  # ===============================
+  ci:
     runs-on: ubuntu-latest
 
-    # Définition des variables d’environnement pour les étapes du pipeline
-    env:
-      STEP1: "Mi salminimonne onnone foff"
-    
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
 
+      - name: Display variables
+        run: |
+          echo "IMAGE_NAME: $IMAGE_NAME"
+          echo "IMAGE_TAG: $IMAGE_TAG"
+          echo "DOCKER_REGISTRY: $DOCKER_REGISTRY"
+
+      - name: Login to Docker Hub
+        run: |
+          echo "${{ secrets.DOCKERHUB_TOKEN }}" | \
+          docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+
+      - name: Build Docker image
+        run: |
+          docker build -t $DOCKER_REGISTRY/$IMAGE_NAME:$IMAGE_TAG .
+
+      - name: Verify image
+        run: |
+          docker image ls | grep $IMAGE_NAME
+
+      - name: Push Docker image
+        run: |
+          docker push $DOCKER_REGISTRY/$IMAGE_NAME:$IMAGE_TAG
+
+  # ===============================
+  # JOB 2 - CI scan with trivy
+  # ===============================
+  # scan:
+  #   needs: ci
+  #   runs-on: ubuntu-latest    
+  #   steps:
+  #     - name: Run Trivy vulnerability scanner
+  #       uses: aquasecurity/trivy-action@v0.36.0
+  #       with:
+  #         image-ref: ${{ secrets.DOCKERHUB_USERNAME }}/ci-html-demo:latest
+  #         format: table
+  #         ##severity: CRITICAL,HIGH
+  #         #exit-code: 1
+  #         vuln-type: os,library
+  #         ignore-unfixed: true
+
+  # ===============================
+  # JOB 3 - CD : DEPLOY
+  # ===============================
+  deploy:
+    needs: ci # ci #
+    runs-on: runner-foad
 
     steps:
-     # using variables d’environnement et secrets pour les étapes du pipeline
-      - name: Étape 1 - Variable workflow
+      - name: Pull latest image
         run: |
-          echo "Démarrage du pipeline d’intégration continue"
-          echo "STEP1= $STEP1"
-      
-      - name: Étape 2 - Variable Repository
-        run: |
-          echo "Variable d’environnement pour l’étape 2"
-          echo "STEP2= ${{ vars.STEP2 }}" 
+          echo "Hello deploy"
 
-      - name: Étape 3 - Variable Secret
+      - name: Pull latest image
         run: |
-          echo "Variable d’environnement pour l’étape 3"
-          echo "STEP3= ${{ secrets.STEP3 }}" 
+          docker pull $DOCKER_REGISTRY/$IMAGE_NAME:$IMAGE_TAG
+
+      - name: Stop existing container
+        run: |
+          docker stop ci-app || true
+
+      - name: Remove old container
+        run: |
+          docker rm ci-app || true
+
+      - name: Run new container
+        run: |
+          docker run -d \
+            -p 80:80 \
+            --name ci-app \
+            $DOCKER_REGISTRY/$IMAGE_NAME:$IMAGE_TAG
